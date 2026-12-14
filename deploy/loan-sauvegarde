@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Sauvegarde quotidienne de la base loan (MySQL) vers la Storage Box (rclone), rétention 30 jours.
+# Dump cohérent (--single-transaction), contrôle de la fin du fichier, compression, envoi, ménage.
+# Lancé par loan-sauvegarde.timer (root). Les identifiants sont lus dans le .env de l'application
+# (jamais affichés). Variables : APP_ENV_FILE, RCLONE_CONF, DISTANT, GARDER_JOURS.
+# Restaurer : « gunzip -c loan-AAAAMMJJ-HHMMSS.sql.gz | mysql <base> » (voir README, section Sauvegardes).
+# Essai de restauration sans toucher à la production : « loan-sauvegarde --essai ».
+set -euo pipefail
+
+APP_ENV_FILE="${APP_ENV_FILE:-/var/www/html/Mawena/loan/.env}"
+RCLONE_CONF="${RCLONE_CONF:-/etc/canape/rclone.conf}"
+DISTANT="${DISTANT:-storagebox:loan/sauvegardes}"
+GARDER_JOURS="${GARDER_JOURS:-30}"
+
+[ -f "$APP_ENV_FILE" ] || { echo "Fichier .env introuvable : $APP_ENV_FILE" >&2; exit 1; }
+lire() { grep -E "^$1=" "$APP_ENV_FILE" | head -1 | cut -d= -f2- | sed -E 's/^"(.*)"$/\1/; s/^'"'"'(.*)'"'"'$/\1/'; }
+base="$(lire DB_DATABASE)"; hote="$(lire DB_HOST)"; utilisateur="$(lire DB_USERNAME)"; mdp="$(lire DB_PASSWORD)"
+travail="$(mktemp -d)"; trap 'rm -rf "$travail"' EXIT
+cnf="$travail/client.cnf"; umask 077
+printf '[client]\nuser=%s\npassword="%s"\nhost=%s\n' "$utilisateur" "$mdp" "${hote:-127.0.0.1}" > "$cnf"
+
+nom="loan-$(date -u +%Y%m%d-%H%M%S).sql"
+mysqldump --defaults-extra-file="$cnf" --single-transaction --quick --routines --no-tablespaces "$base" > "$travail/$nom"
+tail -n 1 "$travail/$nom" | grep -q "Dump completed" || { echo "Dump incomplet" >&2; exit 1; }
+
+if [ "${1:-}" = "--essai" ]; then
+    # Restauration d'essai (en root, par la socket MySQL) : base temporaire, comptage des tables, puis suppression. La production n'est pas touchée.
+    essai="${base}_essai_restauration"
+    mysql -e "DROP DATABASE IF EXISTS \`$essai\`; CREATE DATABASE \`$essai\`" \
+        || { echo "Impossible de créer la base d'essai (lancer en root)" >&2; exit 2; }
+    mysql "$essai" < "$travail/$nom"
+    n="$(mysql -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$essai'")"
+    mysql -e "DROP DATABASE \`$essai\`"
+    echo "Essai de restauration réussi : $n tables restaurées (base temporaire supprimée)."
+    exit 0
+fi
+
+gzip -9 "$travail/$nom"
+rclone --config "$RCLONE_CONF" copyto "$travail/$nom.gz" "$DISTANT/$nom.gz"
+rclone --config "$RCLONE_CONF" delete --min-age "${GARDER_JOURS}d" --include 'loan-*.sql.gz' "$DISTANT"
+echo "Sauvegarde envoyée : $DISTANT/$nom.gz ($(du -h "$travail/$nom.gz" | cut -f1))"
