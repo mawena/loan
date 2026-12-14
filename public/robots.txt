@@ -1,2 +1,8 @@
 User-agent: *
-Disallow:
+Disallow: /api/
+Disallow: /admin/
+Disallow: /mes-simulations
+Disallow: /account/
+Disallow: /s/
+
+Sitemap: https://loan.mawena.cloud/sitemap.xml
