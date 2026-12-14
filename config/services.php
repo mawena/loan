@@ -45,4 +45,10 @@ return [
         'redirect' => env('PORTIER_REDIRECT_URI'),
     ],
 
+
+    // Mesure d'audience Umami (stats.mawena.cloud), sans cookie. L'identifiant du site n'est pas secret.
+    'umami' => [
+        'id' => env('UMAMI_WEBSITE_ID', 'c28ef181-dcca-4c31-8199-f2061117b08b'),
+    ],
+
 ];

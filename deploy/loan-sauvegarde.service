@@ -1,0 +1,13 @@
+[Unit]
+Description=Sauvegarde de la base de loan vers la Storage Box
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/loan-sauvegarde
+Nice=10
+IOSchedulingClass=idle
+PrivateTmp=true
+ProtectHome=true
+NoNewPrivileges=true
