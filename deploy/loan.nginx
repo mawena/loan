@@ -37,6 +37,14 @@ server {
         try_files $uri =404;
     }
 
+    location = /manifest.webmanifest {
+        default_type application/manifest+json;
+        expires 30d;
+        add_header Cache-Control "public";
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
+
     # Autres fichiers statiques : cache d'un mois ; absent = 404 propre de l'application
     location ~* \.(?:png|jpe?g|webp|svg|ico|webmanifest|woff2?)$ {
         expires 30d;

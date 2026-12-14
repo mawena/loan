@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#F7F7F8" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0E0E10" media="(prefers-color-scheme: dark)">
-    <title>@yield('titre') · {{ config('app.name') }}</title>
+    <title>@yield('titre') · Loan</title>
     <style>
         :root { --bg:#f7f7f8; --surface:#fff; --fg:#18181b; --muted:#52525b; --line:#e4e4e7; --accent:#18181b; --accent-fg:#fff; }
         @media (prefers-color-scheme: dark) {
