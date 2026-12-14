@@ -272,6 +272,20 @@ pnpm build
 
 Les assets compilés sont versionnés dans le dépôt (`public/build`, avec `manifest.json`). Il faut relancer le build après toute modification du frontend. Le dépôt ne contient ni Dockerfile de production ni script de déploiement ; `compose.yaml` décrit l'environnement de développement Sail.
 
+## Mise en ligne et exploitation
+
+- **nginx** : configuration de référence dans `deploy/loan.nginx` (HSTS, CSP, en-têtes de sécurité,
+  fichiers cachés en 404, gzip, cache long de `/build/`, page `public/erreur.html` si PHP-FPM tombe).
+- **404** : seules les adresses de `SpaController` répondent 200 ; ajouter une page Vue = ajouter son
+  chemin dans `SpaController::ROUTES` (et dans `PUBLIC_PAGES` si elle doit être indexée).
+- **Pages légales** : `resources/views/legal/` (mentions, confidentialité, CGU).
+- **Audience** : Umami, identifiant dans `config/services.php` (`UMAMI_WEBSITE_ID` pour le changer).
+- **Sauvegardes** : `deploy/loan-sauvegarde` (+ `.service` et `.timer`) dumpe la base MySQL chaque nuit
+  vers `storagebox:loan/sauvegardes` (30 jours). Installation : copier le script dans
+  `/usr/local/sbin`, les unités dans `/etc/systemd/system`, puis `systemctl enable --now
+  loan-sauvegarde.timer`. Essai de restauration sans toucher à la production : `loan-sauvegarde --essai`.
+  Restaurer : `gunzip -c loan-AAAAMMJJ-HHMMSS.sql.gz | mysql <base>`.
+
 ## Licence
 
 Code publié sous licence MIT : voir [LICENSE](LICENSE).

@@ -5,6 +5,29 @@ Toutes les modifications notables de ce projet sont documentées dans ce fichier
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et ce projet
 respecte le [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.3.0] - 2026-12-14
+
+### Added
+
+- **Vraie 404** : seules les adresses de l'application répondent 200 (`SpaController`) ; le reste
+  (`/.env`, `/.git/config`, `/api/inconnu`…) reçoit une 404, avec une page d'erreur soignée
+  (404, 419, 429, 500, 503) aux jetons de la charte Graphite, claire et sombre.
+- **Référencement** : title et description propres à chaque page publique, balises Open Graph et
+  Twitter Card (image 1200 x 630), canonical, `sitemap.xml`, `robots.txt` (pages privées exclues),
+  `noindex` sur les pages de compte.
+- **Favicon complet** : SVG, ICO réel, apple-touch-icon, icônes 192/512 et `manifest.webmanifest`.
+- **Pages légales** : mentions légales, confidentialité et CGU (`/mentions-legales`,
+  `/confidentialite`, `/cgu`), liées depuis les pieds de page, la connexion et l'inscription.
+- **Mesure d'audience Umami** (auto-hébergée, sans cookie, « Do Not Track » respecté).
+- **Sauvegarde MySQL quotidienne** vers la Storage Box (`deploy/loan-sauvegarde`, timer systemd,
+  30 jours conservés) avec essai de restauration (`loan-sauvegarde --essai`).
+- Configuration nginx de référence (`deploy/loan.nginx`) : HSTS, CSP, `nosniff`, anti-iframe,
+  fichiers cachés en 404, gzip, cache long des assets, page de panne PHP-FPM.
+
+### Changed
+
+- Une adresse inconnue ne renvoie plus la page de l'application avec un code 200.
+
 ## [0.2.0] - 2026-11-17
 
 ### Added

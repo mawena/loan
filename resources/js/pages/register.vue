@@ -260,6 +260,14 @@ const portierActif = window.portierActif === true
                   Connectez-vous à la place
                 </RouterLink>
               </VCol>
+
+              <VCol cols="12" class="text-center text-caption text-medium-emphasis">
+                <a href="/mentions-legales" class="text-medium-emphasis">Mentions légales</a>
+                &middot;
+                <a href="/confidentialite" class="text-medium-emphasis">Confidentialité</a>
+                &middot;
+                <a href="/cgu" class="text-medium-emphasis">CGU</a>
+              </VCol>
             </VRow>
           </VForm>
         </VCardText>

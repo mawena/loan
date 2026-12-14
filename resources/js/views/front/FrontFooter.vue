@@ -71,6 +71,16 @@ const year = new Date().getFullYear()
               </li>
             </ul>
           </div>
+          <div>
+            <h6 class="text-h6 mb-3">
+              Informations
+            </h6>
+            <ul class="front-footer-links">
+              <li><a href="/mentions-legales">Mentions légales</a></li>
+              <li><a href="/confidentialite">Confidentialité</a></li>
+              <li><a href="/cgu">Conditions d'utilisation</a></li>
+            </ul>
+          </div>
         </div>
       </div>
 
