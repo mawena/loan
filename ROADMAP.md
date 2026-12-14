@@ -1,21 +1,14 @@
 # Feuille de route
 
-## Phase 1 — Simulateur de crédit (0.0.1)
-- [x] Simulateur, comparateur, remboursement anticipé, capacité d'emprunt
-- [x] Quotas journaliers, historique, exports PDF / Word / Excel, partage par lien
-- [x] README propre au projet, licence MIT
+## Phases terminées
+- **0.0.1** : simulateur, comparateur, remboursement anticipé, capacité d'emprunt, quotas, historique, exports, partage par lien
+- **0.1.0** : connexion via Portier (OpenID Connect, PKCE, RS256 par JWKS), documentation et tests
+- **0.2.0** : inscription via Portier (création du compte au retour, bouton sur `/register`)
+- **0.3.0** : mise en ligne (404 propre, SEO et Open Graph, favicon, pages légales, Umami, sauvegarde MySQL, nginx durci)
 
-## Phase 2 — Connexion via Portier (0.1.0)
-- [x] Client OpenID Connect sans dépendance (code + PKCE S256, state, nonce, RS256 par JWKS)
-- [x] Routes `/auth/portier` et `/auth/portier/retour`, échange `/api/auth/portier/echange`
-- [x] Compte local trouvé par e-mail vérifié ; 404 si désactivé
-- [x] Bouton « Se connecter via Portier » sur `/login` (si `PORTIER_ACTIF=true`)
-- [x] Tests avec un faux fournisseur (`tests/Feature/PortierTest.php`)
-- [x] Documentation (`docs/portier.md`, README, `.env.example`)
+## Phase — À venir
 - [ ] Déclarer le client `loan` dans Portier et remplir `.env` en production (Charles)
-
-## Phase 3 — Inscription via Portier (0.2.0)
-- [x] Création du compte au retour de Portier si l'e-mail vérifié est inconnu (règles de l'inscription habituelle)
-- [x] Bouton « S'inscrire via Portier » sur `/register`
-- [x] Tests (création, pas de doublon, e-mail absent / invalide / non vérifié)
 - [ ] Réinitialisation du mot de passe (« Mot de passe oublié ? » est encore inactif)
+- [ ] Refonte visuelle aux jetons de la charte Graphite (le thème Vuexy violet et ses dégradés restent)
+- [ ] Héberger la police Public Sans (retirer l'appel à Google Fonts)
+- [ ] Textes alternatifs et images en WebP à vérifier page par page
